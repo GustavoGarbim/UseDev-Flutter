@@ -19,15 +19,17 @@ class ProductModel {
     this.updatedAt,
   });
 
-  ProductModel.fromJson(Map<String, dynamic> json) {
-    id = json['id'];
-    title = json['title'];
-    slug = json['slug'];
-    price = json['price'];
-    description = json['description'];
-    images = json['images'] != null ? List<String>.from(json['images']) : null;
-    creationAt = json['creationAt'];
-    updatedAt = json['updatedAt'];
+  factory ProductModel.fromJson(Map<String, dynamic> json) {
+    return ProductModel(
+      id: json['id'],
+      title: json['title'],
+      slug: json['slug'],
+      price: json['price'],
+      description: json['description'],
+      images: json['images'] != null ? List<String>.from(json['images']) : null,
+      creationAt: json['creationAt'],
+      updatedAt: json['updatedAt'],
+    );
   }
 
   Map<String, dynamic> toJson() {
