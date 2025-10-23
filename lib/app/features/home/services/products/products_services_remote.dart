@@ -1,40 +1,17 @@
+import 'package:app_test_fiap/app/core/api/api_adapter.dart' hide Response;
 import 'package:app_test_fiap/app/core/network/response_types/response.dart';
 import 'package:app_test_fiap/app/features/home/model/product_model.dart';
 import 'package:app_test_fiap/app/features/home/services/products/products_service.dart';
 import 'package:dio/dio.dart' hide Response;
 
 class ProductsServiceRemote implements ProductsService {
-  Future<void> callApi() async {
-    final dio = Dio();
+  final ApiCLientAdaptor client;
 
-    final result = await dio.get('https://api.escuelajs.co/api/v1/products');
-    print('Status? ${result.statusCode}');
-    print('Data: ${result.data.toString()}');
-  }
-
-
-  @override
-  Future<({ProductModel? product, Response result})> createProduct(ProductModel product) {
-    // TODO: implement createProduct
-    throw UnimplementedError();
-  }
-
-  @override
-  Future<({Response result, bool success})> deleteProduct(int id) {
-    // TODO: implement deleteProduct
-    throw UnimplementedError();
-  }
-
-  @override
-  Future<({ProductModel? product, Response result})> getProduct(int id) {
-    // TODO: implement getProduct
-    throw UnimplementedError();
-  }
+  ProductsServiceRemote({required this.client});
 
   @override
   Future<({List<ProductModel> products, Response result})> getProducts() async {
-    final dio = Dio();
-    final result = await dio.get('https://api.escuelajs.co/api/v1/products');
+    final result = await client.get(path: '/api/v1/products');
 
     final data = result.data as List;
     final products = data.map((e) => ProductModel.fromJson(e)).toList();
@@ -43,8 +20,42 @@ class ProductsServiceRemote implements ProductsService {
   }
 
   @override
-  Future<({ProductModel? product, Response result})> updateProduct(int id, ProductModel product) {
-    // TODO: implement updateProduct
-    throw UnimplementedError();
+  Future<({ProductModel? product, Response result})> createProduct(
+      ProductModel product) async {
+    try {
+      await client
+          .post(path: '/api/v1/products', data: product.toCreateJson());
+      return (product: product, result: const Success());
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 400) {
+        return (
+          product: null,
+          result: const GeneralFailure(
+              message: 'Ocorreu um erro ao criar o produto.')
+        );
+      }
+    }
+    return (product: null, result: const GeneralFailure());
+  }
+
+  @override
+  Future<({Response result, bool success})> deleteProduct(int id) async {
+    await client.delete(path: '/api/v1/products/$id');
+    return (result: const Success(), success: true);
+  }
+
+  @override
+  Future<({ProductModel? product, Response result})> getProduct(int id) async {
+    final result = await client.get(path: '/api/v1/products/$id');
+    final product = ProductModel.fromJson(result.data);
+    return (product: product, result: const Success());
+  }
+
+  @override
+  Future<({ProductModel? product, Response result})> updateProduct(
+      int id, ProductModel product) async {
+    await client.put(path: '/api/v1/products/$id', data: product.toJson());
+
+    return (product: product, result: const Success());
   }
 }

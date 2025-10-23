@@ -26,23 +26,10 @@ class ProductModel {
       slug: json['slug'],
       price: json['price'],
       description: json['description'],
-      images: json['images'] != null ? List<String>.from(json['images']) : null,
+      images: List<String>.from(json['images']),
       creationAt: json['creationAt'],
       updatedAt: json['updatedAt'],
     );
-  }
-
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = <String, dynamic>{};
-    data['id'] = id;
-    data['title'] = title;
-    data['slug'] = slug;
-    data['price'] = price;
-    data['description'] = description;
-    data['images'] = images;
-    data['creationAt'] = creationAt;
-    data['updatedAt'] = updatedAt;
-    return data;
   }
 
   // Método para criar um produto (para POST)
@@ -56,13 +43,13 @@ class ProductModel {
     return data;
   }
 
-  // Método para atualizar um produto (para PUT)
-  Map<String, dynamic> toUpdateJson() {
-    final Map<String, dynamic> data = <String, dynamic>{};
-    if (title != null) data['title'] = title;
-    if (price != null) data['price'] = price;
-    if (description != null) data['description'] = description;
-    if (images != null) data['images'] = images;
-    return data;
+  Map<String, dynamic> toJson() {
+    return{
+      'title': title,
+      'price': price,
+      'description': description,
+      'categoryId': 1,
+      'images': images,
+    };
   }
 }
